@@ -1,0 +1,47 @@
+# .goreleaser.yaml
+project_name: csvy
+
+before:
+  hooks:
+    - go mod tidy
+
+builds:
+  - id: csvyctl
+    main: ./cmd/csvyctl
+    binary: csvyctl
+    env:
+      - CGO_ENABLED=0
+    goos: [linux, darwin, windows]
+    goarch: [amd64, arm64]
+    flags: []
+    ldflags:
+      - -s -w
+
+archives:
+  - id: csvyctl-archives
+    builds: [csvyctl]
+    format_overrides:
+      - goos: windows
+        format: zip
+    name_template: >-
+      {{ .ProjectName }}ctl_{{ .Version }}_{{ .Os }}_{{ .Arch }}
+    files:
+      - LICENSE
+      - README.md
+
+checksum:
+  name_template: 'checksums_{{ .Version }}.txt'
+
+changelog:
+  use: github
+  sort: asc
+  filters:
+    exclude:
+      - '^docs?:'
+      - '^chore:'
+      - '^test:'
+
+release:
+  # Uses the built-in GITHUB_TOKEN from actions to publish the GitHub Release
+  draft: false
+  prerelease: false
