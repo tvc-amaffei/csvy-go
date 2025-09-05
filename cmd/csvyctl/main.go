@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/tvc-amaffei/csvy"
+	"github.com/tvc-amaffei/csvy-go"
 )
 
 func usage() {

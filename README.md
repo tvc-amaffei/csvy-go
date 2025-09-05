@@ -2,8 +2,8 @@
 
 CSVY parser/encoder for Go: **CSV with YAML front-matter**.
 
-[![CI](https://github.com/tvc-amaffei/csvy/actions/workflows/ci.yml/badge.svg)](https://github.com/tvc-amaffei/csvy/actions/workflows/ci.yml)
-[![Go Reference](https://pkg.go.dev/badge/github.com/tvc-amaffei/csvy.svg)](https://pkg.go.dev/github.com/tvc-amaffei/csvy)
+[![CI](https://github.com/tvc-amaffei/csvy-go/actions/workflows/ci.yml/badge.svg)](https://github.com/tvc-amaffei/csvy-go/actions/workflows/ci.yml)
+[![Go Reference](https://pkg.go.dev/badge/github.com/tvc-amaffei/csvy-go.svg)](https://pkg.go.dev/github.com/tvc-amaffei/csvy-go)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 > See the [Roadmap](./ROADMAP.md).
@@ -22,7 +22,7 @@ Bob,41
 ## Install
 
 ```bash
-go get github.com/tvc-amaffei/csvy
+go get github.com/tvc-amaffei/csvy-go
 ```
 
 ## Usage

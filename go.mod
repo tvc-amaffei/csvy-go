@@ -1,4 +1,4 @@
-module github.com/tvc-amaffei/csvy
+module github.com/tvc-amaffei/csvy-go
 
 go 1.22
 

@@ -13,7 +13,7 @@ import (
 
 	yaml "gopkg.in/yaml.v3"
 
-	"github.com/tvc-amaffei/csvy/internal/textio"
+	"github.com/tvc-amaffei/csvy-go/internal/textio"
 )
 
 var (
