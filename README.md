@@ -2,6 +2,11 @@
 
 CSVY parser/encoder for Go: **CSV with YAML front-matter**.
 
+[![CI](https://github.com/tvc-amaffei/csvy/actions/workflows/ci.yml/badge.svg)](https://github.com/tvc-amaffei/csvy/actions/workflows/ci.yml)
+[![Go Reference](https://pkg.go.dev/badge/github.com/tvc-amaffei/csvy.svg)](https://pkg.go.dev/github.com/tvc-amaffei/csvy)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
+> See the [Roadmap](./ROADMAP.md).
 Spec: http://csvy.org/
 
 ```csv
@@ -56,4 +61,7 @@ go run ./cmd/csvyctl to-csvy people.csv people.csvy
 - ✅ UTF-8 BOM stripping
 - ✅ Delimiter selection when writing
 - ✅ Basic validation helpers (column count check)
+- ✅ **Strict mode**: `DecodeStrict` honors `dialect.delimiter` & `dialect.header`, validates
+  against a minimal `schema.fields[].type` (string/integer/number/boolean/date/datetime).
+  See `csvy_strict_test.go` for examples.
 - ⏳ Future: streaming reader/writer, dialect hints, Frictionless Table Schema validation

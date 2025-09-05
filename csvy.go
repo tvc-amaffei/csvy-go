@@ -3,6 +3,7 @@ package csvy
 import (
 	"bytes"
 	"encoding/csv"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -20,12 +21,58 @@ var (
 	ErrMalformedFrontMatter = errors.New("malformed csvy front-matter (expected --- YAML ---)")
 )
 
+// readWithFrontMatter reads the full stream, returns raw bytes (unused by caller),
+// the parsed meta map (may be nil), and the CSV body string.
+func readWithFrontMatter(r io.Reader) ([]byte, map[string]any, string, error) {
+	raw, err := io.ReadAll(r)
+	if err != nil {
+		return nil, nil, "", err
+	}
+	raw = textio.StripUTF8BOM(raw)
+
+	parts := splitFrontMatter(string(raw))
+	var meta map[string]any
+	var csvPart string
+
+	switch len(parts) {
+	case 1:
+		y, rest, ok := splitCommentedYAML(parts[0])
+		if ok {
+			if strings.TrimSpace(y) != "" {
+				if err := yaml.Unmarshal([]byte(y), &meta); err != nil {
+					return nil, nil, "", fmt.Errorf("%w: %v", ErrMalformedFrontMatter, err)
+				}
+			} else {
+				meta = map[string]any{}
+			}
+			csvPart = rest
+		} else {
+			csvPart = parts[0]
+		}
+	case 3:
+		yamlText := strings.TrimSpace(parts[1])
+		if yamlText != "" {
+			if err := yaml.Unmarshal([]byte(yamlText), &meta); err != nil {
+				return nil, nil, "", fmt.Errorf("%w: %v", ErrMalformedFrontMatter, err)
+			}
+		} else {
+			meta = map[string]any{}
+		}
+		csvPart = parts[2]
+	default:
+		return nil, nil, "", ErrMalformedFrontMatter
+	}
+	return raw, meta, csvPart, nil
+}
+
 // Decode reads CSV or CSVY from r and returns a Document.
 // CSVY format:
-//   ---\n
-//   <yaml>\n
-//   ---\n
-//   <csv...>
+//
+//	---\n
+//	<yaml>\n
+//	---\n
+//	<csv...>
+//
 // Also supports a commented-YAML variant: leading lines starting with # are
 // collected and parsed as YAML until the first non-comment, non-empty line.
 func Decode(r io.Reader) (*Document, error) {
@@ -169,7 +216,7 @@ func splitFrontMatter(s string) []string {
 	if strings.HasPrefix(s, "---\n") {
 		rest := s[len("---\n"):]
 		if idx := strings.Index(rest, "\n---\n"); idx >= 0 {
-			yaml := rest[:idx]           // YAML content (without closing fence)
+			yaml := rest[:idx]                // YAML content (without closing fence)
 			body := rest[idx+len("\n---\n"):] // CSV body after closing fence
 			return []string{"", yaml, body}
 		}
@@ -200,7 +247,7 @@ func splitCommentedYAML(s string) (string, string, bool) {
 			if strings.HasPrefix(trim, " ") {
 				trim = trim[1:]
 			}
-			yamlLines.append(trim)
+			yamlLines = append(yamlLines, trim)
 			i++
 			continue
 		}
@@ -210,3 +257,26 @@ func splitCommentedYAML(s string) (string, string, bool) {
 	rest := strings.Join(lines[i:], "\n")
 	return yamlText, rest, true
 }
+
+// minimal JSON helpers (avoid adding another dependency)
+func marshalJSON(v any) ([]byte, error) {
+	type M = map[string]any
+	switch v := v.(type) {
+	case M, []any, string, float64, bool, nil:
+		return jsonMarshal(v)
+	default:
+		return jsonMarshal(v) // let std json handle best-effort
+	}
+}
+
+func unmarshalJSON(b []byte, out any) error {
+	return jsonUnmarshal(b, out)
+}
+func jsonMarshal(v any) ([]byte, error)     { return json.Marshal(v) }
+func jsonUnmarshal(b []byte, out any) error { return json.Unmarshal(b, out) }
+
+// yamlUnmarshalShared is used by strict.go to avoid importing yaml here again.
+func yamlUnmarshalShared(b []byte, out any) error {
+	return yaml.Unmarshal(b, out)
+}
+func stripBOM(b []byte) []byte { return b }

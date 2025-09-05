@@ -76,7 +76,7 @@ func (d *Document) Rows() func() (row []string, ok bool) {
 			return nil, false
 		}
 		r := d.Data[i]
-		i++;
+		i++
 		return r, true
 	}
 }
